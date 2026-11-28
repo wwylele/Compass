@@ -43,78 +43,6 @@ open ComplexConjugate
 
 variable {K K' L : Type*} [Field K] [Field K'] [Field L] [Algebra K L] [Algebra K' L]
 
-namespace IntermediateField
-
--- By Aristotle
-lemma relrank_le_relrank_of_le_left {A B C : IntermediateField K L} (h : A ≤ B) :
-    B.relrank C ≤ A.relrank C := by
-  rw [← relrank_inf_mul_relrank_of_le C h]
-  refine le_mul_of_one_le_left' ?_
-  rw [← inf_relrank_right A (B ⊓ C), relrank_eq_rank_of_le (inf_le_right : A ⊓ (B ⊓ C) ≤ B ⊓ C)]
-  have : Module.IsTorsionFree ↥(A ⊓ (B ⊓ C)) (extendScalars (inf_le_right : A ⊓ (B ⊓ C) ≤ B ⊓ C))
-      := by
-    apply DivisionSemiring.to_moduleIsTorsionFree
-  exact Cardinal.one_le_iff_ne_zero.mpr (rank_pos (R := ↥(A ⊓ (B ⊓ C)))).ne'
-
--- By Aristotle
-lemma relrank_sup_left_le (M B : IntermediateField K L)
-    (h : M.relrank B < Cardinal.aleph0) :
-    M.relrank (M ⊔ B) ≤ M.relrank B := by
-  have hInfB : (M ⊓ B : IntermediateField K L) ≤ B := inf_le_right
-  -- Identify `M.relrank B` with the rank of `B` over `M ⊓ B`.
-  have hRB : M.relrank B = Module.rank ↥(M ⊓ B) ↥(extendScalars hInfB) := by
-    rw [← inf_relrank_right M B, relrank_eq_rank_of_le hInfB]
-  -- Finiteness of the extension gives algebraicity.
-  have hfin : Module.rank ↥(M ⊓ B) ↥(extendScalars hInfB) < Cardinal.aleph0 := hRB ▸ h
-  have : Module.Free ↥(M ⊓ B) ↥(extendScalars hInfB) := by
-    apply Module.Free.of_divisionRing
-  have : Module.Finite ↥(M ⊓ B) ↥(extendScalars hInfB) := Module.rank_lt_aleph0_iff.mp hfin
-  have : Algebra.IsAlgebraic ↥(M ⊓ B) ↥(extendScalars hInfB) :=
-    Algebra.IsAlgebraic.of_finite _ _
-  -- Set up the field tower `(M ⊓ B) → M → L`.
-  let : Algebra ↥(M ⊓ B) ↥M := (inclusion (inf_le_left : M ⊓ B ≤ M)).toAlgebra
-  have : IsScalarTower ↥(M ⊓ B) ↥M L := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-  -- The compositum degree bound for algebraic extensions.
-  have key := adjoin_rank_le_of_isAlgebraic_right (F := ↥(M ⊓ B)) (E := ↥M) (K := L)
-    (extendScalars hInfB)
-  rw [← hRB] at key
-  -- Identify `adjoin M ↑B` with `extendScalars (M ≤ M ⊔ B)`.
-  have hadj : adjoin ↥M (↑(extendScalars hInfB) : Set L)
-      = extendScalars (le_sup_left : M ≤ M ⊔ B) := by
-    apply restrictScalars_injective K
-    rw [extendScalars_restrictScalars, restrictScalars_adjoin_eq_sup, coe_extendScalars,
-      adjoin_self]
-  rw [hadj] at key
-  rwa [relrank_eq_rank_of_le (le_sup_left : M ≤ M ⊔ B)]
-
--- By Aristotle
-theorem relrank_sup (e f g : IntermediateField K L)
-    (hef : e.relrank f < Cardinal.aleph0) :
-    (e ⊔ g).relrank (f ⊔ g) ≤ e.relrank f := by
-  set M : IntermediateField K L := (e ⊓ f) ⊔ g with hM
-  -- `f ⊔ g` is the compositum of `M` and `f`.
-  have hMf : M ⊔ f = f ⊔ g := by
-    rw [hM, sup_assoc, sup_comm g f, ← sup_assoc, sup_eq_right.mpr (inf_le_right : e ⊓ f ≤ f)]
-  -- `(e ⊓ f).relrank f = e.relrank f`.
-  have hinf : (e ⊓ f).relrank f = e.relrank f := inf_relrank_right e f
-  -- monotonicity: `M.relrank f ≤ (e ⊓ f).relrank f`.
-  have h3 : M.relrank f ≤ (e ⊓ f).relrank f :=
-    relrank_le_relrank_of_le_left (by rw [hM]; exact le_sup_left)
-  -- hence `M.relrank f` is finite, so the core bound applies.
-  have hMfin : M.relrank f < Cardinal.aleph0 := lt_of_le_of_lt (h3.trans_eq hinf) hef
-  have h2 : M.relrank (M ⊔ f) ≤ M.relrank f := relrank_sup_left_le M f hMfin
-  -- monotonicity: `(e ⊔ g).relrank (f ⊔ g) ≤ M.relrank (f ⊔ g)`.
-  have h1 : (e ⊔ g).relrank (f ⊔ g) ≤ M.relrank (f ⊔ g) :=
-    relrank_le_relrank_of_le_left (by rw [hM]; exact sup_le_sup_right inf_le_left g)
-  calc
-    (e ⊔ g).relrank (f ⊔ g) ≤ M.relrank (f ⊔ g) := h1
-    _ = M.relrank (M ⊔ f) := by rw [hMf]
-    _ ≤ M.relrank f := h2
-    _ ≤ (e ⊓ f).relrank f := h3
-    _ = e.relrank f := hinf
-
-end IntermediateField
-
 open scoped IntermediateField
 
 inductive IsIteratedQuadraticExtension : IntermediateField K L → Prop
@@ -414,7 +342,7 @@ match hf with
 | IsIteratedQuadraticExtension.extension e f he hef h => by
   apply IsIteratedQuadraticExtension.extension' (he.sup hg) (sup_le_sup_right hef g)
   rw [← h]
-  apply IntermediateField.relrank_sup
+  apply IntermediateField.relrank_sup_sup_le
   simp [h]
 
 theorem IsIteratedQuadraticExtension.finsetSup {ι : Type*} (s : Finset ι)

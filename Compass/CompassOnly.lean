@@ -695,8 +695,9 @@ theorem _root_.EuclideanGeometry.midpoint_reflection_mem {V P : Type*}
   have h : midpoint ℝ p (reflection s p) = ↑(orthogonalProjection s p) := by
     rw [reflection_apply', midpoint_eq_iff, AffineEquiv.pointReflection_apply]
   rw [h]
-  exact (orthogonalProjection s p).2
+  exact (orthogonalProjection s p).property
 
+set_option linter.longDeclaration false in
 mutual
 
 theorem ConstructiblePoint.compassConstructiblePoint {initial : Set P} {p : P}

@@ -202,12 +202,12 @@ theorem exp_mem_constructibleClosure_iff_isPowerOfTwo_totient {k : ℚ} :
       ℚ ℂ ℚ⟮Complex.exp (k * (2 * π * Complex.I))⟯ ?_).mpr rfl
     rw [IsPrimitiveRoot.iff_def]
     constructor
-    · rw [← Complex.exp_nat_mul, ← mul_assoc (k.den : ℂ),
+    · rw [← Complex.exp_natCast_mul, ← mul_assoc (k.den : ℂ),
         show (k.den * k : ℂ) = k.num from mod_cast k.den_mul_eq_num
       ]
       rw [Complex.exp_int_mul_two_pi_mul_I]
     · intro l
-      rw [← Complex.exp_nat_mul, ← mul_assoc, Complex.exp_eq_one_iff]
+      rw [← Complex.exp_natCast_mul, ← mul_assoc, Complex.exp_eq_one_iff]
       simp_rw [mul_left_inj' (show 2 * π * Complex.I ≠ 0 by simp)]
       norm_cast
       rintro ⟨n, h⟩

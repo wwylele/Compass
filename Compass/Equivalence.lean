@@ -321,6 +321,7 @@ theorem ConstructiblePoint.mem_constructibleClosure {initial : Set ℂ}
         · rw [← hpo₁, ← hpo₂, hcenter]
       all_goals membership
 
+set_option linter.longDeclaration false in
 theorem constructiblePoint_of_mem_constructibleClosure {initial : Set ℂ}
     (h0 : ConstructiblePoint initial 0) (h1 : ConstructiblePoint initial 1) {p : ℂ}
     (h : p ∈ constructibleClosure (Subfield.closure initial) ℂ) :
