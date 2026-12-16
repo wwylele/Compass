@@ -509,13 +509,6 @@ theorem CompassConstructiblePoint.inversion {initial : Set P} {p : P}
     exact hn.not_ge ho.radius_nonneg
   grind
 
-theorem Affine.Simplex.span_eq_top' {k : Type*} {V : Type*} {P : Type*}
-    [DivisionRing k] [AddCommGroup V] [Module k V] [AddTorsor V P]
-    [FiniteDimensional k V] {n : ℕ} (T : Affine.Simplex k P n)
-    (hrank : Module.finrank k V = n) : affineSpan k (Set.range T.points) = ⊤ := by
-  rw [AffineIndependent.affineSpan_eq_top_iff_card_eq_finrank_add_one T.independent,
-    Fintype.card_fin, hrank]
-
 theorem CompassConstructibleCircle.threePoints {initial : Set P} {a b c : P}
     {o : Sphere P} (ha : CompassConstructiblePoint initial a)
     (hb : CompassConstructiblePoint initial b) (hc : CompassConstructiblePoint initial c)
@@ -563,7 +556,7 @@ theorem CompassConstructibleCircle.threePoints {initial : Set P} {a b c : P}
     rw [inv_smul_eq_iff₀ (by simp [hab.symm, hac.symm, hr0])]
     rw [← hr, neg_smul, ← smul_neg, neg_vsub_eq_vsub_rev]
   have hspan : affineSpan ℝ (Set.range (Affine.Simplex.mk ![a, b, c] hind).points) = ⊤ := by
-    apply Affine.Simplex.span_eq_top'
+    apply Affine.Simplex.affineSpan_eq_top
     simp [‹Fact (Module.finrank ℝ V = 2)›.out]
   have : o.center = (Affine.Simplex.mk ![a, b, c] hind).circumcenter := by
     apply Affine.Simplex.eq_circumcenter_of_dist_eq (r := o.radius) _ ?_ ?_
